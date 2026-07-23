@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific Figure Design"
+  short_description: "Create consistent paper figures and editable Draw.io"
+  default_prompt: "Use $scientific-figure-design to create a publication-ready figure set with one paper-wide palette and editable Draw.io sources."
