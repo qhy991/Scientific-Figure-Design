@@ -1,6 +1,6 @@
 ---
 name: scientific-figure-design
-description: Mine figures from arXiv HTML and design, build, or redesign publication-ready scientific figures, including paper-wide palette consistency and an end-to-end paper-icons to editable Draw.io workflow with vector icon embedding, SVG/PDF/PNG export, and validation. Use for paper system overviews, method or architecture diagrams, agent and data pipelines, feedback loops, quantitative plots, rooflines, ablations, training curves, small multiples, worked examples, figure audits, caption drafting, visual-style or color-system extraction from related work, cross-figure palette audits, or requests to download and organize paper figures before analysis.
+description: Mine figures from arXiv HTML and design, build, or redesign publication-ready scientific figures, including AI-agent self-evolution, co-evolution, memory, skill, tool, topology, and data-policy loops; paper-wide palette consistency; and an end-to-end paper-icons to editable Draw.io workflow with vector icon embedding, SVG/PDF/PNG export, and validation. Use for paper system overviews, method or architecture diagrams, agent and data pipelines, feedback loops, quantitative plots, rooflines, ablations, training curves, small multiples, worked examples, figure audits, caption drafting, visual-style or color-system extraction from related work, cross-figure palette audits, or requests to download and organize paper figures before analysis.
 ---
 
 # Scientific Figure Design
@@ -23,6 +23,9 @@ and remain editable, reproducible, and readable at publication size.
 - **Extract a visual language**: sample related figures, separate observed facts
   from visual inference, and summarize recurring composition, encoding, and
   failure patterns. Read `references/evidence-and-audit.md`.
+- **Design an AI-agent evolution figure set**: make the mutable object, update
+  signal, cadence, persistent state, acceptance gate, and longitudinal evidence
+  explicit. Read `references/ai-agent-self-evolution.md`.
 
 Read `references/visual-grammar.md` when choosing composition or encodings.
 Read `references/academic-aesthetics.md` before designing, creating,
@@ -89,6 +92,18 @@ python scripts/analyze_visuals.py \
 This script additionally requires `Pillow` and `cairosvg`. Treat caption-based
 figure classes as review aids, not ground-truth content labels.
 
+For an AI-agent or self-evolution corpus, add a caption-derived role audit:
+
+```bash
+python scripts/analyze_agent_figures.py \
+  --root path/to/corpus \
+  --output-dir path/to/corpus/analysis/agent-audit
+```
+
+Use its role gaps as manual-review questions. A caption can omit semantics that
+are visible in the figure or explained in nearby prose, so never report these
+tags as automatic scientific-quality scores.
+
 ## Figure workflow
 
 ### 1. Write the Figure Contract
@@ -104,6 +119,13 @@ Copy `assets/figure-contract.yaml` and complete it before drawing. Require:
 - shared paper palette path, ID, status, and recurring method/baseline roles;
 - data provenance;
 - editable source and export formats.
+
+For self-evolving or co-evolving agents, also complete `agent_evolution` in the
+contract. Name every mutable object and frozen invariant; show the before/after
+state, update signal and operator, cadence or timescale, persistent store,
+acceptance and rejection paths, stability constraint, and evidence that the
+internal state and task outcome improve across rounds. Do not use a circular
+arrow as a substitute for these semantics.
 
 Keep `academic_style.policy` pointed at `assets/academic-style.yaml`. Do not
 weaken its typography, stroke, color, icon, or effects limits merely to make an
@@ -126,6 +148,10 @@ the assumption. Do not use polish to hide missing evidence.
 - Component contribution: ablation.
 - Failure composition: taxonomy with stacked bars or heatmap.
 - Optimization dynamics: aligned training/search curves.
+- Agent self-evolution: a bounded single loop, dual-timescale loop,
+  search/topology graph, role cycle, or persistent-memory flow. Select the
+  topology from `references/ai-agent-self-evolution.md`, not from decorative
+  preference.
 
 One figure gets one primary claim. Use panels for supporting claims without
 introducing unrelated visual grammars.
@@ -346,6 +372,14 @@ Use a left-to-right structure such as input → core generation/search/training 
 execution/verification/feedback. Group stages in light containers. Put concrete
 artifacts—code, kernel, profile, test result—inside the flow. Confine iteration
 to a clear loop and make the novel stage dominant.
+
+For an evolving agent, label the state transition explicitly, such as
+`S_t → candidate S_{t+1} → verified S_{t+1}`. Distinguish inference-time,
+per-task, per-batch, and slower outer-loop updates through lane boundaries,
+cadence labels, or line styles. Draw persistent stores as stateful artifacts,
+not generic process boxes; show the write gate and the next-round read path.
+Keep frozen backbones or environment invariants neutral. Use the agent-evolution
+reference for the full visual and evidence checklist.
 
 ### Quantitative comparison
 

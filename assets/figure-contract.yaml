@@ -25,6 +25,27 @@ paper_palette:
   cross_figure_audit_passed: false
 figure_archetype: ""
 comparison_objects: []
+agent_evolution:
+  enabled: false
+  # Required when the claim uses self-evolution, co-evolution, continual
+  # improvement, recursive self-improvement, or an adapting agent.
+  assumptions: []
+  evolving_objects: []
+  frozen_invariants: []
+  state_before: ""
+  candidate_state: ""
+  accepted_state_after: ""
+  update_signal: ""
+  update_operator: ""
+  cadence: ""
+  timescales: []
+  persistent_stores: []
+  acceptance_gate: ""
+  rejection_or_rollback_path: ""
+  safety_or_stability_constraint: ""
+  evaluation_only_sets: []
+  compute_or_sample_budget: ""
+  progression_evidence: []
 evidence:
   data_sources: []
   metrics: []
