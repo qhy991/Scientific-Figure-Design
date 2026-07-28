@@ -141,6 +141,62 @@ def parse_number(value: str | None) -> float | None:
     return number if math.isfinite(number) else None
 
 
+def point_distance(
+    first: tuple[float, float],
+    second: tuple[float, float],
+) -> float:
+    return math.hypot(first[0] - second[0], first[1] - second[1])
+
+
+def collinear_middle(
+    first: tuple[float, float],
+    middle: tuple[float, float],
+    last: tuple[float, float],
+) -> bool:
+    first_dx = middle[0] - first[0]
+    first_dy = middle[1] - first[1]
+    second_dx = last[0] - middle[0]
+    second_dy = last[1] - middle[1]
+    cross_product = first_dx * second_dy - first_dy * second_dx
+    return abs(cross_product) <= 1e-6
+
+
+def segment_intersects_box(
+    start: tuple[float, float],
+    end: tuple[float, float],
+    box: tuple[float, float, float, float],
+    padding: float,
+) -> bool:
+    """Return whether a finite line segment intersects an expanded rectangle."""
+
+    x, y, width, height = box
+    left = x - padding
+    right = x + width + padding
+    top = y - padding
+    bottom = y + height + padding
+    delta_x = end[0] - start[0]
+    delta_y = end[1] - start[1]
+    lower, upper = 0.0, 1.0
+    for direction, distance in (
+        (-delta_x, start[0] - left),
+        (delta_x, right - start[0]),
+        (-delta_y, start[1] - top),
+        (delta_y, bottom - start[1]),
+    ):
+        if abs(direction) <= 1e-12:
+            if distance < 0:
+                return False
+            continue
+        ratio = distance / direction
+        if direction < 0:
+            lower = max(lower, ratio)
+        else:
+            upper = min(upper, ratio)
+        if lower > upper:
+            return False
+    return True
+
+
 def parse_inline_css(raw: str) -> dict[str, str]:
     result: dict[str, str] = {}
     for declaration in raw.split(";"):
@@ -261,6 +317,19 @@ def validate(
     )
     maximum_icons_per_node = int(
         academic_style["icons"]["maximum_per_node"]
+    )
+    routing_policy = academic_style.get("routing", {})
+    maximum_explicit_waypoints = int(
+        routing_policy.get(
+            "maximum_explicit_waypoints_without_justification",
+            2,
+        )
+    )
+    minimum_route_segment = float(
+        routing_policy.get("minimum_segment_px", 10.0)
+    )
+    semantic_node_clearance = float(
+        routing_policy.get("semantic_node_clearance_px", 4.0)
     )
     expected_style_version = str(academic_style.get("version", 1))
     paper_palette = None
@@ -919,6 +988,112 @@ def validate(
                 warnings.append(
                     f"semantic nodes {first[0]!r} and {second[0]!r} overlap"
                 )
+
+    semantic_box_by_id = {
+        node_id: (x, y, width, height)
+        for node_id, x, y, width, height in semantic_boxes
+    }
+    edges_with_explicit_waypoints = 0
+    observed_maximum_waypoints = 0
+    for edge in edges:
+        edge_id = edge.get("id", "")
+        geometry = edge.find("mxGeometry")
+        points_node = (
+            geometry.find("Array[@as='points']")
+            if geometry is not None
+            else None
+        )
+        waypoints: list[tuple[float, float]] = []
+        if points_node is not None:
+            for point in points_node.findall("mxPoint"):
+                point_x = parse_number(point.get("x"))
+                point_y = parse_number(point.get("y"))
+                if point_x is not None and point_y is not None:
+                    waypoints.append((point_x, point_y))
+        if not waypoints:
+            continue
+        edges_with_explicit_waypoints += 1
+        observed_maximum_waypoints = max(
+            observed_maximum_waypoints,
+            len(waypoints),
+        )
+        if len(waypoints) > maximum_explicit_waypoints:
+            warnings.append(
+                f"edge {edge_id!r} uses {len(waypoints)} explicit waypoints; "
+                f"default maximum is {maximum_explicit_waypoints}"
+            )
+
+        source_id = edge.get("source", "")
+        target_id = edge.get("target", "")
+        source_box = semantic_box_by_id.get(source_id)
+        target_box = semantic_box_by_id.get(target_id)
+        if source_box is None or target_box is None:
+            continue
+        style = parse_style(edge.get("style", ""))
+
+        def port_point(
+            box: tuple[float, float, float, float],
+            x_key: str,
+            y_key: str,
+        ) -> tuple[float, float]:
+            port_x = parse_number(style.get(x_key))
+            port_y = parse_number(style.get(y_key))
+            if port_x is None:
+                port_x = 0.5
+            if port_y is None:
+                port_y = 0.5
+            return (
+                box[0] + box[2] * port_x,
+                box[1] + box[3] * port_y,
+            )
+
+        route_points = [
+            port_point(source_box, "exitX", "exitY"),
+            *waypoints,
+            port_point(target_box, "entryX", "entryY"),
+        ]
+        for point_index in range(1, len(route_points) - 1):
+            if collinear_middle(
+                route_points[point_index - 1],
+                route_points[point_index],
+                route_points[point_index + 1],
+            ):
+                warnings.append(
+                    f"edge {edge_id!r} has redundant collinear waypoint "
+                    f"{point_index}"
+                )
+        for segment_index, (start, end) in enumerate(
+            zip(route_points, route_points[1:]),
+            start=1,
+        ):
+            if point_distance(start, end) < minimum_route_segment:
+                warnings.append(
+                    f"edge {edge_id!r} segment {segment_index} is shorter "
+                    f"than {minimum_route_segment:g}px"
+                )
+            if style.get("curved") == "1":
+                continue
+            for blocker_id, blocker_box in semantic_box_by_id.items():
+                if blocker_id in {source_id, target_id}:
+                    continue
+                if segment_intersects_box(
+                    start,
+                    end,
+                    blocker_box,
+                    semantic_node_clearance,
+                ):
+                    warnings.append(
+                        f"edge {edge_id!r} crosses semantic node "
+                        f"{blocker_id!r}"
+                    )
+                    break
+
+    summary.update(
+        {
+            "edges_with_explicit_waypoints": edges_with_explicit_waypoints,
+            "maximum_explicit_waypoints": observed_maximum_waypoints,
+        }
+    )
 
     for icon in icons:
         icon_id = icon.get("id")

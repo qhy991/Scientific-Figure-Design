@@ -57,6 +57,11 @@
     "require_embedded_drawio_data_uri": true,
     "require_source_manifest": true
   },
+  "routing": {
+    "maximum_explicit_waypoints_without_justification": 2,
+    "minimum_segment_px": 10.0,
+    "semantic_node_clearance_px": 4.0
+  },
   "effects": {
     "allow_gradient": false,
     "allow_shadow": false,

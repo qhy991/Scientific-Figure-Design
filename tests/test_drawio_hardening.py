@@ -6,6 +6,7 @@ These tests use a temporary paper-icons catalog and never invoke Draw.io.
 
 from __future__ import annotations
 
+import copy
 import importlib.util
 import json
 import subprocess
@@ -252,6 +253,79 @@ class DrawioHardeningTests(unittest.TestCase):
         )
         errors, _, _ = self.validate()
         self.assertTrue(any("data-relation" in error for error in errors))
+
+    def test_route_qa_rejects_excess_waypoints_and_node_crossing(self) -> None:
+        tree = ET.parse(self.figure)
+        root = tree.getroot().find("./diagram/mxGraphModel/root")
+        self.assertIsNotNone(root)
+        source = root.find("mxCell[@id='node-input']")
+        target = root.find("mxCell[@id='node-result']")
+        edge = root.find("mxCell[@id='edge-1']")
+        self.assertIsNotNone(source)
+        self.assertIsNotNone(target)
+        self.assertIsNotNone(edge)
+        source_geometry = source.find("mxGeometry")
+        target_geometry = target.find("mxGeometry")
+        edge_geometry = edge.find("mxGeometry")
+        self.assertIsNotNone(source_geometry)
+        self.assertIsNotNone(target_geometry)
+        self.assertIsNotNone(edge_geometry)
+
+        source_x = float(source_geometry.get("x", "0"))
+        source_y = float(source_geometry.get("y", "0"))
+        source_w = float(source_geometry.get("width", "0"))
+        source_h = float(source_geometry.get("height", "0"))
+        target_x = float(target_geometry.get("x", "0"))
+        target_y = float(target_geometry.get("y", "0"))
+        target_w = float(target_geometry.get("width", "0"))
+        target_h = float(target_geometry.get("height", "0"))
+        source_center = (
+            source_x + source_w / 2,
+            source_y + source_h / 2,
+        )
+        target_center = (
+            target_x + target_w / 2,
+            target_y + target_h / 2,
+        )
+        midpoint = (
+            (source_center[0] + target_center[0]) / 2,
+            (source_center[1] + target_center[1]) / 2,
+        )
+
+        blocker = copy.deepcopy(source)
+        blocker.set("id", "node-blocker")
+        blocker.set("data-icon", "")
+        blocker_geometry = blocker.find("mxGeometry")
+        self.assertIsNotNone(blocker_geometry)
+        blocker_geometry.set("x", str(midpoint[0] - 20))
+        blocker_geometry.set("y", str(midpoint[1] - 20))
+        blocker_geometry.set("width", "40")
+        blocker_geometry.set("height", "40")
+        root.append(blocker)
+
+        points = ET.SubElement(edge_geometry, "Array", {"as": "points"})
+        for x, y in (
+            source_center,
+            midpoint,
+            target_center,
+        ):
+            ET.SubElement(
+                points,
+                "mxPoint",
+                {"x": str(x), "y": str(y)},
+            )
+        tree.write(self.figure, encoding="utf-8", xml_declaration=True)
+        _, warnings, summary = self.validate()
+        self.assertTrue(
+            any("uses 3 explicit waypoints" in warning for warning in warnings)
+        )
+        self.assertTrue(
+            any(
+                "crosses semantic node 'node-blocker'" in warning
+                for warning in warnings
+            )
+        )
+        self.assertEqual(summary["maximum_explicit_waypoints"], 3)
 
     def test_inline_css_color_is_contrast_checked_and_hidden_text_rejected(
         self,

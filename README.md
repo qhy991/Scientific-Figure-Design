@@ -28,8 +28,11 @@ preview.
 - A bundled catalog of **581 SVG icons**, with semantic search, recoloring,
   provenance, and validation.
 - arXiv HTML figure collection and visual-corpus analysis.
+- Reference-guided raster-to-editable redraw with region, tile, occupancy,
+  edge, margin, and authoritative-text audits.
 - Strict checks for publication-size typography, strokes, palette use, icon
-  consistency, unsafe SVG content, editability, and export quality.
+  consistency, connector routing, unsafe SVG content, editability, and export
+  quality.
 - Real editable examples from
   [KerSor](https://github.com/qhy991/KerSor) and
   [Agents-Native-Engine](https://github.com/qhy991/Agents-Native-Engine).
@@ -184,6 +187,28 @@ python3 scripts/analyze_visuals.py \
   --output-dir path/to/corpus/analysis
 ```
 
+## Reference-guided editable redraw
+
+Choose `facsimile`, `structure`, or `concept` in the Figure Contract before
+using a raster reference. Rebuild labels and scientific content from
+authoritative sources, export a fresh PNG, then run:
+
+```bash
+python3 -m pip install Pillow
+python3 scripts/compare_reference_render.py \
+  reference.png figure.png \
+  --fidelity structure \
+  --regions-json regions.json \
+  --out-dir reference-audit \
+  --fail-on-difference
+```
+
+The audit produces a machine-readable report, tile and optional region tables,
+a difference image, an occupancy overlay, and a side-by-side montage. The
+scores diagnose visual mismatch; they do not verify formulas, labels, topology,
+or scientific correctness. See
+[`references/reference-guided-redraw.md`](references/reference-guided-redraw.md).
+
 ## Examples
 
 | Example | Editable source | Vector master | Design role |
@@ -195,6 +220,15 @@ python3 scripts/analyze_visuals.py \
 
 Each example has a review PNG; most also include PDF. See
 [`examples/README.md`](examples/README.md) for provenance and design notes.
+
+## Acknowledgements
+
+The reference-guided redraw workflow was informed by the public design ideas in
+[QIANJINYDX/research-drawio-skill](https://github.com/QIANJINYDX/research-drawio-skill),
+especially semantic composite elements, connector-corridor planning, and
+render-to-reference review. This repository contains an independent
+implementation; no upstream source code or assets are redistributed. See
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Development
 

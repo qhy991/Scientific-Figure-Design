@@ -4,6 +4,9 @@ Use this reference for method overviews, architecture diagrams, feedback loops,
 worked examples, or other figures whose final editable source should be
 `.drawio`.
 
+When a raster image or prior export controls the composition, also read
+`references/reference-guided-redraw.md` before authoring geometry.
+
 ## Production contract
 
 Treat the tools as one pipeline with distinct responsibilities:
@@ -24,6 +27,14 @@ Treat the tools as one pipeline with distinct responsibilities:
 
 Do not begin with icon selection. Icons cannot repair an unclear scientific
 claim or topology.
+
+Treat native composite glyphs and icons as different tools. Use a compact group
+of editable primitives for data-bearing structures such as matrices, tensor
+stacks, real mini-charts, samples, or abstract cells. Use a catalog SVG for a
+recognizable silhouette. Do not duplicate both representations for one entity.
+Reserve connector corridors before adding edges; prefer direct, one-bend, then
+two-waypoint routes, and protect formulas, labels, matrices, and headers from
+connector traffic.
 
 ## 1. Complete the Figure Contract
 
@@ -138,6 +149,14 @@ Inspect `figure.png` at its intended paper width. Check reading order, clipping,
 arrow routing, label parallelism, icon consistency, and visual dominance. Make
 targeted edits to the JSON spec or `.drawio` XML, regenerate or patch, and
 repeat for at most two automatic self-check rounds before showing the user.
+This is an interim review checkpoint, not permission to stop with a failed
+quality gate. Continue after feedback until the agreed gates pass or a real
+blocker is documented.
+
+For a reference-guided redraw, run `scripts/compare_reference_render.py` after
+each meaningful geometry revision. Use the Figure Contract fidelity profile,
+not whichever threshold is easiest to pass. Inspect the generated region and
+tile reports, then run a separate authoritative-text audit.
 
 If the CLI binary exists but fails because of Electron, display, or sandbox
 isolation, retry once outside the sandbox. If it is genuinely unavailable,
@@ -167,7 +186,8 @@ treats academic-aesthetic violations
 as warnings, which also fail under `--strict`: sub-7 pt text, more than three
 type sizes, mixed primary fonts, illegible strokes, more than five semantic
 hues, multiple icon families, out-of-scale icons, gradients, shadows, glass,
-comic/sketch/3D styling, and animated connectors.
+comic/sketch/3D styling, animated connectors, excessive explicit waypoints,
+micro-segments, and explicit routes that cross semantic nodes.
 
 When a paper palette is bound, strict validation also requires the supplied
 palette contract, verifies its ID and SHA-256, and rejects undeclared semantic

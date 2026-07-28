@@ -30,7 +30,9 @@ PNG 只用于审阅和预览。
 - 从结构化 JSON 生成可编辑 Draw.io 的桥接工具；
 - **581 个 SVG 科研图标**，支持语义搜索、重着色、来源追踪和校验；
 - 基于 arXiv HTML 的论文图片、caption、alt text 和上下文下载整理；
-- SVG/PDF/300 dpi PNG 导出与严格质量门禁；
+- 参考图驱动的 raster-to-editable 重绘，以及区域、局部 tile、前景占用、
+  边缘、画布边距和权威文本审计；
+- SVG/PDF/300 dpi PNG 导出、连接线路由检查与严格质量门禁；
 - 来自 [KerSor](https://github.com/qhy991/KerSor) 和
   [Agents-Native-Engine](https://github.com/qhy991/Agents-Native-Engine)
   的真实可编辑案例。
@@ -173,6 +175,26 @@ python3 scripts/collect_arxiv_figures.py \
 下载需要 `requests` 与 `beautifulsoup4`；统计与 contact sheet 还需要 Pillow
 和 CairoSVG。
 
+## 参考图驱动的可编辑重绘
+
+先在 Figure Contract 中选择 `facsimile`、`structure` 或 `concept`，明确参考图
+究竟约束哪些内容。标签、公式、数字和科学拓扑必须从权威来源重建。导出新的
+PNG 后运行：
+
+```bash
+python3 -m pip install Pillow
+python3 scripts/compare_reference_render.py \
+  reference.png figure.png \
+  --fidelity structure \
+  --regions-json regions.json \
+  --out-dir reference-audit \
+  --fail-on-difference
+```
+
+该审计会输出机器可读报告、tile 与可选区域表、差异图、前景占用叠图和并排图。
+分数只能定位视觉差异，不能证明公式、标签、拓扑或科学内容正确。完整规则见
+[`references/reference-guided-redraw.md`](references/reference-guided-redraw.md)。
+
 ## 案例
 
 | 案例 | 可编辑源文件 | 矢量母版 | 设计目的 |
@@ -183,6 +205,14 @@ python3 scripts/collect_arxiv_figures.py \
 | Agent-native engine | [Draw.io](examples/agent-native-engine/figure.drawio) | [SVG](examples/agent-native-engine/figure.svg) | 问题动机与系统底座 |
 
 详细来源和设计解读见 [`examples/README.md`](examples/README.md)。
+
+## 致谢
+
+参考图驱动的重绘流程借鉴了公开仓库
+[QIANJINYDX/research-drawio-skill](https://github.com/QIANJINYDX/research-drawio-skill)
+中的设计思想，主要包括语义复合图元、连接线走廊和导出图—参考图审阅。
+本仓库中的脚本与规则为独立实现，没有重新分发上游源代码或资产。详见
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
 ## 开发与贡献
 

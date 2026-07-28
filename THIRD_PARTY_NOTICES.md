@@ -50,3 +50,12 @@ Editable examples sourced from
 are contributed by the repository owner and released under this repository's
 MIT license. Any third-party names or logos visible inside an example remain
 the property of their respective owners.
+
+## Related workflow inspiration (not redistributed)
+
+The reference-guided redraw workflow, semantic composite-element guidance, and
+connector-routing audit were informed by the public repository
+[QIANJINYDX/research-drawio-skill](https://github.com/QIANJINYDX/research-drawio-skill),
+reviewed at commit `0fdd67f`. The implementation, tests, documentation, and
+threshold profiles in this repository were authored independently. No source
+code, images, examples, or other assets from that repository are included here.

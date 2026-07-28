@@ -25,6 +25,22 @@ paper_palette:
   cross_figure_audit_passed: false
 figure_archetype: ""
 comparison_objects: []
+reference_guided_redraw:
+  enabled: false
+  source_image: ""
+  # facsimile, structure, or concept
+  fidelity: "structure"
+  source_authority: ""
+  source_pixel_size: []
+  region_map: ""
+  preserve: []
+  correct: []
+  simplify: []
+  omit: []
+  authoritative_text: []
+  comparison_profile: "structure"
+  comparison_report: ""
+  human_waivers: []
 agent_evolution:
   enabled: false
   # Required when the claim uses self-evolution, co-evolution, continual
@@ -97,6 +113,8 @@ deliverables:
 validation:
   final_size_checked: false
   grayscale_checked: false
+  reference_audit_passed: false
+  text_inventory_checked: false
   five_second_test: ""
   caption_test: ""
 caption_draft: ""

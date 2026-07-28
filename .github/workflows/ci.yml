@@ -17,8 +17,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install lint tooling
-        run: python -m pip install ruff
+      - name: Install lint and image-audit tooling
+        run: python -m pip install ruff Pillow
 
       - name: Lint
         run: ruff check scripts tests

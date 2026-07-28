@@ -1,6 +1,6 @@
 ---
 name: scientific-figure-design
-description: Mine figures from arXiv HTML and design, build, or redesign publication-ready scientific figures, including AI-agent self-evolution, co-evolution, memory, skill, tool, topology, and data-policy loops; paper-wide palette consistency; and an end-to-end paper-icons to editable Draw.io workflow with vector icon embedding, SVG/PDF/PNG export, and validation. Use for paper system overviews, method or architecture diagrams, agent and data pipelines, feedback loops, quantitative plots, rooflines, ablations, training curves, small multiples, worked examples, figure audits, caption drafting, visual-style or color-system extraction from related work, cross-figure palette audits, or requests to download and organize paper figures before analysis.
+description: Mine figures from arXiv HTML and design, build, redraw, or audit publication-ready scientific figures, including reference-guided raster-to-editable Draw.io reconstruction and quantitative render comparison; AI-agent self-evolution, co-evolution, memory, skill, tool, topology, and data-policy loops; paper-wide palette consistency; and an end-to-end paper-icons to editable Draw.io workflow with vector icon embedding, SVG/PDF/PNG export, and validation. Use for paper system overviews, method or architecture diagrams, agent and data pipelines, feedback loops, quantitative plots, rooflines, ablations, training curves, small multiples, worked examples, raster or screenshot tracing, figure audits, caption drafting, visual-style or color-system extraction from related work, cross-figure palette audits, or requests to download and organize paper figures before analysis.
 ---
 
 # Scientific Figure Design
@@ -17,6 +17,10 @@ and remain editable, reproducible, and readable at publication size.
 - **Produce an editable Draw.io figure**: combine a Figure Contract with
   `paper-icons`, generate `.drawio` XML, export, and validate. Follow
   [Icon-assisted Draw.io workflow](#icon-assisted-drawio-workflow).
+- **Redraw from a reference image**: declare whether the target is a facsimile,
+  structure-preserving redraw, or concept reference; extract region geometry;
+  rebuild authoritative text and semantics; then run the render comparison.
+  Read `references/reference-guided-redraw.md`.
 - **Redesign or audit a figure**: inspect the source and final-size render, state
   the main communication failure, then enter the workflow at the earliest failed
   step.
@@ -43,6 +47,8 @@ Read `references/tool-recipes.md` only for the tool family selected for the
 artifact.
 Read `references/drawio-production.md` before creating an icon-assisted Draw.io
 artifact.
+Read `references/reference-guided-redraw.md` before tracing or redesigning from
+a PNG, JPEG, WebP, screenshot, generated concept, or previous raster export.
 
 ## Corpus mining
 
@@ -119,6 +125,16 @@ Copy `assets/figure-contract.yaml` and complete it before drawing. Require:
 - shared paper palette path, ID, status, and recurring method/baseline roles;
 - data provenance;
 - editable source and export formats.
+
+For a process or architecture figure without a quantitative comparison, the
+visual anchor may be the claimed mechanism, boundary, or feedback path. Do not
+invent a numeric baseline merely to fill the field.
+
+For reference-guided work, also complete `reference_guided_redraw`. Choose
+`facsimile`, `structure`, or `concept`; identify what the reference controls;
+map major regions; list authoritative text; and record permitted corrections,
+simplifications, omissions, and human waivers. Never optimize toward generated
+pseudo-text or scientifically incorrect content.
 
 For self-evolving or co-evolving agents, also complete `agent_evolution` in the
 contract. Name every mutable object and frozen invariant; show the before/after
@@ -287,6 +303,20 @@ ambiguous arrows, inconsistent icons, and tiny text. Regenerate from the spec
 for topology or layout changes; patch the existing `.drawio` XML for isolated
 label, color, position, or size changes.
 
+For reference-guided work, compare the exported PNG with the source image using
+the fidelity profile frozen in the Figure Contract:
+
+```bash
+python3 scripts/compare_reference_render.py \
+  reference.png figure.png \
+  --fidelity structure --regions-json regions.json \
+  --out-dir reference-audit --fail-on-difference
+```
+
+Use the worst named region and tile to select the next edit. Metrics are
+diagnostic; separately verify every required label, formula, number, unit, and
+arrow against its authoritative source.
+
 If the draw.io CLI exists but fails because of macOS sandbox isolation, retry
 once outside the sandbox. If unavailable, return the valid `.drawio` XML and use
 the browser fallback described by `drawio-skill`.
@@ -417,6 +447,9 @@ Unless the user requests otherwise, provide:
    five-second tests;
 9. one frozen `paper-palette.yaml` plus a zero-drift cross-figure audit for
    multi-figure manuscript work.
+10. for reference-guided redraws, the region map, `reference-audit.json`,
+    difference/occupancy/montage images, and a passed authoritative-text audit
+    or an explicit record of remaining failures and human waivers.
 
 When only advising, provide the Figure Contract, a wireframe, encoding map, and
 specific revision list instead of pretending a final artifact was created.
