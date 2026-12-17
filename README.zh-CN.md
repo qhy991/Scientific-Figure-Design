@@ -83,6 +83,10 @@ python3 scripts/export_drawio_figure.py figure.drawio \
   --mode final --formats svg,pdf,png
 ```
 
+论文缩放图片时，可给校验器加上 `--placed-width-mm`，同时检查设计宽度与实际排版宽度下的字号和线宽。
+[按论文尺寸比较图标](references/drawio-production.md#compare-icons-at-manuscript-size)介绍如何用
+`scripts/review_figure.py` 生成离线对照页，对比相同布局的纯文字版和图标版。支持灰度、三倍放大和打印校准。
+
 如果一篇论文有多张 Draw.io 图片，使用同一配色文件统一检查：
 
 ```bash

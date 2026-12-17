@@ -84,6 +84,11 @@ python3 scripts/export_drawio_figure.py figure.drawio \
   --mode final --formats svg,pdf,png
 ```
 
+If the paper rescales a figure, use `--placed-width-mm` with the validator.
+[Compare icons at manuscript size](references/drawio-production.md#compare-icons-at-manuscript-size)
+shows how to generate an offline sheet from PNGs, inspect them in grayscale
+and print them at the intended width.
+
 For a paper with several Draw.io figures:
 
 ```bash

@@ -282,6 +282,10 @@ a failed unverified-binding warning.
 python3 scripts/export_drawio_figure.py figure.drawio --mode preview
 ```
 
+When a manuscript rescales the drawing, pass its actual width in millimeters
+to the validator with `--placed-width-mm`. For icon-assisted revisions, use
+[the comparison sheet](references/drawio-production.md#compare-icons-at-manuscript-size)
+to compare label-only and icon versions of the same layout in grayscale.
 Inspect the PNG visually at final width. Fix overlap, clipping, weak hierarchy,
 ambiguous arrows, inconsistent icons, and tiny text. Regenerate from the spec
 for topology or layout changes; patch the existing `.drawio` XML for isolated

@@ -144,6 +144,48 @@ isolation, retry once outside the sandbox. If it is genuinely unavailable,
 deliver the valid `.drawio` XML and use the browser fallback from `drawio-skill`
 rather than inventing a raster substitute.
 
+### Compare icons at manuscript size
+
+Use the existing icon family and palette. Check the glyph beside its own label
+and its neighbors. A detailed drawing can close up when the paper scales it
+down. Keep the original and two exports with the same revised layout, one
+with labels alone and one with icons. Compare those last two to isolate the
+value of the icons.
+
+Use the width of the placed figure, including any scale factor applied by the
+manuscript. For example, a full-width image on a letter page with two 0.92-inch
+margins occupies 169.164 mm. Run from the skill root with the relevant paths.
+
+```bash
+python3 scripts/validate_drawio_figure.py figure.drawio \
+  --paper-palette paper-palette.yaml --placed-width-mm 169.164 --strict --json
+python3 scripts/review_figure.py original.png labels.png figure.drawio.png \
+  --placed-width-mm 169.164 --out comparison.html
+```
+
+The validator still checks the declared source width. The placement option
+also checks modelled label and panel sizes and editable shape and connector
+strokes. The JSON field `placed_minimum_text_pt` estimates the smallest text
+from source geometry. Embedded SVG paths and export rounding need visual
+inspection in the compiled PDF.
+
+The offline sheet accepts uncropped PNGs from any drawing tool, in argument
+order. Regenerate them after each edit. The sheet embeds each PNG in full, including any editable diagram and
+metadata. Share it only with readers who can access those originals.
+Print at 100% and measure the 50 mm line. Screen zoom and the 3× view help
+inspect details. Neither establishes physical size.
+
+1. Read the path without icons. A branch or a trust boundary must remain
+   clear when its pictograms disappear.
+2. Compare the variants in grayscale. Check narrow gaps, joins that fill in,
+   alignment with adjacent text, and changes in label wrapping. Prefer a
+   simpler glyph in the same family, or remove it if it adds no information.
+3. Restore color and inspect the manuscript PDF. Report any remaining
+   ambiguity. An accepted source file alone cannot establish legibility.
+
+This review adapts [icon-design's optical review](https://github.com/Jaksenc/icon-design/blob/main/skills/icon-design/references/optical-review.md)
+to printed figures. It uses the bundled assets and needs no extra icon package.
+
 ## 6. Produce final deliverables
 
 After approval:

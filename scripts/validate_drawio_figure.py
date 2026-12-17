@@ -214,10 +214,16 @@ def validate(
     path: Path,
     manifest_path: Path | None = None,
     paper_palette_path: Path | None = None,
+    *,
+    placed_width_mm: float | None = None,
 ) -> tuple[list[str], list[str], dict]:
     errors: list[str] = []
     warnings: list[str] = []
     summary: dict = {}
+    if placed_width_mm is not None and (
+        not math.isfinite(placed_width_mm) or placed_width_mm <= 0
+    ):
+        return ["--placed-width-mm must be positive and finite"], warnings, summary
     try:
         academic_style = read_academic_style()
     except (OSError, json.JSONDecodeError, TypeError) as exc:
@@ -989,7 +995,14 @@ def validate(
             current = by_id.get(parent)
         return expected_canvas
 
+    points_per_px = {}
+    placed_sizes: set[float] = set()
     if width_mm and page_width:
+        points_per_px = {
+            width: width / page_width / 25.4 * 72
+            for width in (width_mm, placed_width_mm)
+            if width is not None
+        }
         for cell in cells:
             cell_value = cell.get("value", "")
             if not cell_value:
@@ -1084,20 +1097,28 @@ def validate(
                 warnings.append(
                     f"cell {cell.get('id')!r} has no explicit font size"
                 )
+            required_text_pt = (
+                minimum_panel_label_pt
+                if cell.get("data-panel-label") == "1"
+                else minimum_text_pt
+            )
             for font_size in sorted(set(sizes)):
-                final_points = font_size * width_mm / page_width / 25.4 * 72
-                visible_type_sizes.add(round(final_points, 2))
-                required_text_pt = (
-                    minimum_panel_label_pt
-                    if cell.get("data-panel-label") == "1"
-                    else minimum_text_pt
-                )
-                if final_points < required_text_pt - 0.01:
-                    warnings.append(
-                        f"cell {cell.get('id')!r} uses {font_size:g}px text "
-                        f"({final_points:.2f} pt) below "
-                        f"{required_text_pt:g} pt at final width"
-                    )
+                for width, scale in points_per_px.items():
+                    final_points = font_size * scale
+                    if width == width_mm:
+                        visible_type_sizes.add(round(final_points, 2))
+                    if width == placed_width_mm:
+                        placed_sizes.add(round(final_points, 2))
+                    if final_points < required_text_pt - 0.01:
+                        target = (
+                            "final width" if width == width_mm
+                            else f"placed width {width:g} mm"
+                        )
+                        warnings.append(
+                            f"cell {cell.get('id')!r} uses {font_size:g}px text "
+                            f"({final_points:.2f} pt) below "
+                            f"{required_text_pt:g} pt at {target}"
+                        )
             family_declarations = []
             if style.get("fontFamily"):
                 family_declarations.append(style["fontFamily"])
@@ -1288,21 +1309,20 @@ def validate(
                 errors.append(
                     f"cell {cell.get('id')!r} has invalid strokeWidth"
                 )
-            elif width_mm and page_width:
-                final_stroke_pt = (
-                    stroke_width * width_mm / page_width / 25.4 * 72
-                )
-                if final_stroke_pt < minimum_stroke_pt - 0.01:
+            else:
+                for width, scale in points_per_px.items():
+                    final_stroke_pt = stroke_width * scale
+                    if final_stroke_pt < minimum_stroke_pt - 0.01:
+                        reason = f"below {minimum_stroke_pt:g} pt"
+                    elif final_stroke_pt > maximum_stroke_pt + 0.01:
+                        reason = f"above {maximum_stroke_pt:g} pt"
+                    else:
+                        continue
+                    if width != width_mm:
+                        reason += f" at placed width {width:g} mm"
                     warnings.append(
                         f"cell {cell.get('id')!r} uses "
-                        f"{final_stroke_pt:.2f} pt stroke below "
-                        f"{minimum_stroke_pt:g} pt"
-                    )
-                if final_stroke_pt > maximum_stroke_pt + 0.01:
-                    warnings.append(
-                        f"cell {cell.get('id')!r} uses "
-                        f"{final_stroke_pt:.2f} pt stroke above "
-                        f"{maximum_stroke_pt:g} pt"
+                        f"{final_stroke_pt:.2f} pt stroke {reason}"
                     )
         style_colors.update(
             color.upper()
@@ -1371,6 +1391,9 @@ def validate(
             "paper_palette_verified": paper_palette_verified,
         }
     )
+    if placed_width_mm is not None:
+        summary["placed_width_mm"] = placed_width_mm
+        summary["placed_minimum_text_pt"] = min(placed_sizes, default=None)
     return errors, warnings, summary
 
 
@@ -1387,6 +1410,11 @@ def main() -> int:
         type=Path,
         help="Paper-level palette contract used to build the figure.",
     )
+    parser.add_argument(
+        "--placed-width-mm",
+        type=float,
+        help="Also check text and strokes at the manuscript placement width (mm).",
+    )
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--json", action="store_true", dest="as_json")
     args = parser.parse_args()
@@ -1394,6 +1422,7 @@ def main() -> int:
         args.figure.resolve(),
         args.manifest.resolve() if args.manifest else None,
         args.paper_palette.resolve() if args.paper_palette else None,
+        placed_width_mm=args.placed_width_mm,
     )
     if args.as_json:
         print(

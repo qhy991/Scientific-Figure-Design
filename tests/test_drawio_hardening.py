@@ -219,6 +219,55 @@ class DrawioHardeningTests(unittest.TestCase):
             payload["icons"][0]["source_svg"].startswith("paper-icons://")
         )
 
+    def test_placed_width_keeps_declared_measurements_and_checks_strokes(self) -> None:
+        _, _, original = self.validate()
+        self.assertNotIn("placed_width_mm", original)
+        self.assertNotIn("placed_minimum_text_pt", original)
+        for width, violation in ((85, "stroke below"), (400, "stroke above")):
+            with self.subTest(width=width):
+                result = subprocess.run(
+                    [
+                        sys.executable, VALIDATOR.__file__, str(self.figure),
+                        "--strict", "--json", "--placed-width-mm", str(width),
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, 1, result.stderr)
+                report = json.loads(result.stdout)
+                self.assertEqual(report["errors"], [])
+                self.assertIn(violation, " ".join(report["warnings"]))
+                summary = report["summary"]
+                self.assertEqual(summary.pop("placed_width_mm"), width)
+                placed_pt = summary.pop("placed_minimum_text_pt")
+                self.assertEqual(summary, original)
+                self.assertAlmostEqual(
+                    placed_pt,
+                    min(original["visible_type_sizes_pt"])
+                    * width / original["width_mm"],
+                    delta=0.02,
+                )
+
+    def test_panel_still_needs_eight_points_after_placement(self) -> None:
+        self.mutate_cell(
+            "label-result", lambda cell: cell.set("data-panel-label", "1")
+        )
+        errors, warnings, _ = VALIDATOR.validate(self.figure, placed_width_mm=160)
+        self.assertFalse(errors)
+        self.assertTrue(
+            any(
+                "label-result" in w and "below 8 pt at placed width" in w
+                for w in warnings
+            ),
+            warnings,
+        )
+
+    def test_invalid_placed_width_is_an_error(self) -> None:
+        for invalid in (0, -1, float("inf"), float("nan")):
+            with self.subTest(width=invalid):
+                errors, _, _ = VALIDATOR.validate(self.figure, placed_width_mm=invalid)
+                self.assertIn("--placed-width-mm", " ".join(errors))
+
     def test_pipeline_reserves_space_for_wrapped_academic_labels(self) -> None:
         tree = ET.parse(self.figure)
         root = tree.getroot()
