@@ -35,6 +35,12 @@ PNG 只用于审阅和预览。
   [Agents-Native-Engine](https://github.com/qhy991/Agents-Native-Engine)
   的真实可编辑案例。
 
+## 规划整篇论文的图表
+
+重绘前，先[统一规划全文的插图与表格](references/manuscript-planning.md)。
+两种方法的成功率相同时，表格可以列出准确数值，配对图则能说明它们在哪些样本上表现不同。
+指南用一个示例说明如何核对逐样本记录，并在 LaTeX 编译后检查图表所在页。
+
 ## 端到端流程
 
 ```text

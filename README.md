@@ -34,6 +34,13 @@ preview.
   [KerSor](https://github.com/qhy991/KerSor) and
   [Agents-Native-Engine](https://github.com/qhy991/Agents-Native-Engine).
 
+## Planning a whole paper
+
+[Plan figures and tables together](references/manuscript-planning.md) before
+redrawing them. A results table can show that two methods tie. A figure of
+matched cases can show where they disagree. The guide walks through checking
+the underlying records and reviewing the final LaTeX pages.
+
 ## Artifact contract
 
 ```text

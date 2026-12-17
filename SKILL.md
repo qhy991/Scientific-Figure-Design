@@ -1,6 +1,6 @@
 ---
 name: scientific-figure-design
-description: Mine figures from arXiv HTML and design, build, or redesign publication-ready scientific figures, including AI-agent self-evolution, co-evolution, memory, skill, tool, topology, and data-policy loops; paper-wide palette consistency; and an end-to-end paper-icons to editable Draw.io workflow with vector icon embedding, SVG/PDF/PNG export, and validation. Use for paper system overviews, method or architecture diagrams, agent and data pipelines, feedback loops, quantitative plots, rooflines, ablations, training curves, small multiples, worked examples, figure audits, caption drafting, visual-style or color-system extraction from related work, cross-figure palette audits, or requests to download and organize paper figures before analysis.
+description: Plan a manuscript's figures and tables together. Mine figures from arXiv HTML and design, build, or redesign publication-ready scientific figures, including AI-agent self-evolution, co-evolution, memory, skill, tool, topology, and data-policy loops; paper-wide palette consistency; and an end-to-end paper-icons to editable Draw.io workflow with vector icon embedding, SVG/PDF/PNG export, and validation. Use for paper system overviews, method or architecture diagrams, agent and data pipelines, feedback loops, quantitative plots, rooflines, ablations, training curves, small multiples, worked examples, figure audits, caption drafting, visual-style or color-system extraction from related work, cross-figure palette audits, or requests to download and organize paper figures before analysis.
 ---
 
 # Scientific Figure Design
@@ -10,6 +10,9 @@ and remain editable, reproducible, and readable at publication size.
 
 ## Choose the operation
 
+- **Plan or revise a manuscript's figures and tables together.** Start with
+  [Manuscript planning](references/manuscript-planning.md). Use the plan to
+  choose which figures need work, then follow the figure workflow for each.
 - **Mine a corpus**: download figures, captions, alt text, source URLs, and HTML
   context from arXiv papers. Follow [Corpus mining](#corpus-mining).
 - **Design a new figure**: turn a claim, method, or result table into a figure.
@@ -421,6 +424,9 @@ Unless the user requests otherwise, provide:
    five-second tests;
 9. one frozen `paper-palette.yaml` plus a zero-drift cross-figure audit for
    multi-figure manuscript work.
+
+For a manuscript revision, update the shared plan with the rebuild command
+and the pages inspected in the compiled paper. Flag any unavailable checks.
 
 When only advising, provide the Figure Contract, a wireframe, encoding map, and
 specific revision list instead of pretending a final artifact was created.
