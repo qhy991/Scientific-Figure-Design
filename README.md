@@ -41,6 +41,11 @@ redrawing them. A results table can show that two methods tie. A figure of
 matched cases can show where they disagree. The guide walks through checking
 the underlying records and reviewing the final LaTeX pages.
 
+[Read the paper through its figures](references/manuscript-planning.md#read-the-paper-through-its-figures).
+Can a reader recover the abstract’s main claim from the figures, tables and
+captions alone? A worked example shows how a lower error rate can coincide
+with fewer usable repairs.
+
 ## Artifact contract
 
 ```text

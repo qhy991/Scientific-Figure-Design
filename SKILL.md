@@ -11,8 +11,10 @@ and remain editable, reproducible, and readable at publication size.
 ## Choose the operation
 
 - **Plan or revise a manuscript's figures and tables together.** Start with
-  [Manuscript planning](references/manuscript-planning.md). Use the plan to
-  choose which figures need work, then follow the figure workflow for each.
+  [Manuscript planning](references/manuscript-planning.md). For an existing
+  draft, read the figures, tables and captions in page order with the prose
+  hidden. Compare the claim they support with the abstract. Use the plan to
+  locate the first gap, then follow the figure workflow for that item.
 - **Mine a corpus**: download figures, captions, alt text, source URLs, and HTML
   context from arXiv papers. Follow [Corpus mining](#corpus-mining).
 - **Design a new figure**: turn a claim, method, or result table into a figure.
